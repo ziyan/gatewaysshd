@@ -315,7 +315,8 @@ func TestGatewayScavengeClosesIdleConnections(t *testing.T) {
 		done <- client.Wait()
 	}()
 	select {
-	case <-done:
+	case err := <-done:
+		t.Logf("idle connection closed: %v", err)
 	case <-time.After(10 * time.Second):
 		t.Fatal("expected idle connection to be closed by scavenger")
 	}

@@ -1,6 +1,6 @@
 module github.com/ziyan/gatewaysshd
 
-go 1.25.0
+go 1.26.11
 
 require (
 	github.com/gorilla/mux v1.8.1
@@ -9,8 +9,8 @@ require (
 	github.com/oschwald/geoip2-golang/v2 v2.2.0
 	github.com/segmentio/ksuid v1.0.4
 	github.com/urfave/cli/v3 v3.10.1
-	golang.org/x/crypto v0.53.0
-	golang.org/x/term v0.44.0
+	golang.org/x/crypto v0.59.0
+	golang.org/x/term v0.48.0
 	gorm.io/driver/postgres v1.6.0
 	gorm.io/gorm v1.31.2
 )
@@ -22,7 +22,7 @@ require (
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/jinzhu/now v1.1.5 // indirect
 	github.com/oschwald/maxminddb-golang/v2 v2.4.1 // indirect
-	golang.org/x/sync v0.21.0 // indirect
-	golang.org/x/sys v0.46.0 // indirect
-	golang.org/x/text v0.38.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 )

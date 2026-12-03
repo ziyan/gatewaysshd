@@ -84,7 +84,7 @@ Or build the image yourself:
 $ docker build -t ziyan/gatewaysshd .
 ```
 
-Or build from source (Go 1.25+):
+Or build from source (Go 1.26+):
 
 ```
 $ git clone https://github.com/ziyan/gatewaysshd.git
