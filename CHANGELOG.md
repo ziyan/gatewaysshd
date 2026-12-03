@@ -15,6 +15,30 @@ requests.
 
 
 
+
+## 0.9.3 (2026-12-03)
+
+### Changed
+
+- A certificate that lists no principals is no longer accepted. It used to be valid for every username. A user certificate must list the login name, and a node certificate must list `peer`. (#19)
+
+### Removed
+
+- DSA keys and certificates are no longer accepted. (#19)
+
+### Security
+
+- Built with Go 1.26.11, golang.org/x/crypto 0.59.0 and golang.org/x/text 0.44.0, which fix 42 known vulnerabilities that `govulncheck` reported as reachable from gatewaysshd, three of them in the SSH library. (#19)
+
+<details>
+<summary>Commit summary (auto-generated)</summary>
+
+### Bug Fixes
+
+* **deps:** build with go 1.26.11 and update golang.org/x modules ([b8dfb49](https://github.com/ziyan/gatewaysshd/commit/b8dfb4988b1f3e5eb6db819b4fd6d5eb4b1cecf4))
+
+</details>
+
 ## 0.9.2 (2026-07-13)
 
 ### Changed
