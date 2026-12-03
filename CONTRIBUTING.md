@@ -5,7 +5,7 @@ project is developed and released.
 
 ## Development setup
 
-You need Go 1.25+ and docker (for the database-backed tests).
+You need Go 1.26+ and docker (for the database-backed tests).
 
 ```
 $ git clone https://github.com/ziyan/gatewaysshd.git
