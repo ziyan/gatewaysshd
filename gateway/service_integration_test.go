@@ -287,7 +287,8 @@ func TestGatewayKickUserRequiresAdministrator(t *testing.T) {
 		done <- victim.Wait()
 	}()
 	select {
-	case <-done:
+	case err := <-done:
+		t.Logf("victim connection closed: %v", err)
 	case <-time.After(10 * time.Second):
 		t.Fatal("expected victim connection to be closed")
 	}
