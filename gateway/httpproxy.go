@@ -19,8 +19,15 @@ import (
 func (self *gateway) HTTPProxyHandler() http.Handler {
 	reverseProxy := &httputil.ReverseProxy{
 		// the request already carries an absolute target url in forward-proxy
-		// form, so no rewriting is needed
-		Director: func(request *http.Request) {},
+		// form, so no rewriting is needed.
+		//
+		// Director is deprecated in favor of Rewrite, because hop-by-hop
+		// headers are removed after Director returns, which can undo what a
+		// Director added. This one adds nothing. Rewrite would change what
+		// reaches the target: it drops the client's forwarding headers and
+		// unparsable query parameters, and no longer appends the client to
+		// X-Forwarded-For.
+		Director: func(request *http.Request) {}, //nolint:staticcheck // SA1019, see above
 		Transport: &http.Transport{
 			DialContext:         self.dialServiceContext,
 			MaxIdleConns:        100,
