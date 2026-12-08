@@ -276,7 +276,7 @@ type halfCloser interface {
 func bridgeHalfClose(socket net.Conn, channel ssh.Channel) {
 	tcpSocket, ok := socket.(halfCloser)
 	if !ok {
-		bridgeHalfClose(socket, channel)
+		bridge(socket, channel)
 		return
 	}
 	var waitGroup sync.WaitGroup

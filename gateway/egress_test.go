@@ -1,7 +1,10 @@
 package gateway
 
 import (
+	"io"
+	"net"
 	"testing"
+	"time"
 
 	"github.com/ziyan/gatewaysshd/db"
 )
@@ -59,4 +62,50 @@ func TestLookupEgress(t *testing.T) {
 	if _, ok := instance.lookupEgress("api.portal.example.com", 443); ok {
 		t.Fatal("expected a subdomain to be refused")
 	}
+}
+
+// pipeChannel is an ssh.Channel over one end of a net.Pipe
+type pipeChannel struct {
+	net.Conn
+}
+
+func (self pipeChannel) CloseWrite() error {
+	return self.Close()
+}
+
+func (self pipeChannel) SendRequest(string, bool, []byte) (bool, error) {
+	return false, nil
+}
+
+func (self pipeChannel) Stderr() io.ReadWriter {
+	return nil
+}
+
+func TestBridgeHalfCloseWithoutHalfCloseSocket(t *testing.T) {
+	t.Parallel()
+	socket, socketPeer := net.Pipe()
+	channelEnd, channelPeer := net.Pipe()
+	bridged := make(chan struct{})
+	go func() {
+		defer close(bridged)
+		bridgeHalfClose(socket, pipeChannel{Conn: channelEnd})
+	}()
+
+	go func() {
+		_, _ = channelPeer.Write([]byte("ping"))
+	}()
+	buffer := make([]byte, 4)
+	if _, err := io.ReadFull(socketPeer, buffer); err != nil || string(buffer) != "ping" {
+		t.Fatalf("socket read %q, %v, expected ping", buffer, err)
+	}
+
+	if err := socketPeer.Close(); err != nil {
+		t.Fatalf("close socket: %v", err)
+	}
+	select {
+	case <-bridged:
+	case <-time.After(5 * time.Second):
+		t.Fatal("bridge did not end after the socket closed")
+	}
+	_ = channelPeer.Close()
 }
