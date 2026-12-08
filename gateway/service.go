@@ -45,6 +45,7 @@ func runService(command string, connection *connection, channel ssh.Channel) err
 			}
 			return self.connection.reportStatus(status)
 		}
+		return err
 	}
 	return nil
 }
