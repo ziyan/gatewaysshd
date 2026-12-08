@@ -204,6 +204,8 @@ workstation$ curl --socks5-hostname 127.0.0.1:1080 https://portal.example.com/
   wildcards. With SOCKS, use remote name resolution (`--socks5-hostname`,
   `socks5h://`): a client that resolves the name itself sends an ip address,
   which only matches a rule written as that ip address.
+- A rule for a hostname trusts DNS: the node dials whatever the name
+  resolves to there, so only allow names whose DNS you trust.
 - An allowed destination takes precedence over a virtual service of the
   same name.
 - Deleting a rule refuses new tunnels; tunnels already open stay open.
