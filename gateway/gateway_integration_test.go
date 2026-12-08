@@ -272,6 +272,10 @@ func TestGatewayTunnelRequiresPermission(t *testing.T) {
 	if _, err := bob.Dial("tcp", "myservice.alice:8000"); err == nil {
 		t.Fatal("expected tunnel to be rejected without permission")
 	}
+	// the refusal closes the channel only, bob's connection stays usable
+	if output := runCommand(t, bob, "version"); strings.TrimSpace(output) != "test" {
+		t.Fatalf("unexpected version output after refusal: %q", output)
+	}
 }
 
 func TestGatewayRejectsDisabledUser(t *testing.T) {
