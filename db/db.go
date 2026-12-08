@@ -2,6 +2,7 @@
 //
 // user - store user special attributes, such as non-ldap user, groups
 // node - store gateway nodes participating in the mesh
+// egress_rule - destinations users may reach through the gateway
 package db
 
 import (
@@ -60,6 +61,10 @@ type Database interface {
 	ListNodes(context.Context) ([]*Node, error)
 	GetNode(context.Context, string) (*Node, error)
 	PutNode(context.Context, string, func(*Node) error) (*Node, error)
+
+	ListEgressRules(context.Context) ([]*EgressRule, error)
+	AddEgressRule(context.Context, string, uint16, string) (bool, error)
+	DeleteEgressRule(context.Context, string, uint16) (bool, error)
 }
 
 type Settings struct {

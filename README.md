@@ -47,6 +47,8 @@ users, their reported status, and their geolocation in postgres.
   carried in the certificate and the database.
 - **Built-in shell** — `ssh username@gateway` gives you `status`,
   `listUsers`, `getUser`, `kickUser` (admin), `ping`, and `version` commands.
+- **Egress allowlist**: users can reach destinations outside the gateway
+  that an administrator listed by host and port, through `ssh -D` or `-L`.
 - **Status reporting** — clients can push arbitrary JSON status and
   screenshots that are stored per user and served over the HTTP API.
 - **HTTP API** — `/api/user`, `/api/user/{id}`, `/api/user/{id}/screenshot`
@@ -143,8 +145,9 @@ gatewaysshd> exit
 ```
 
 `status`, `listUsers`, and `getUser` require the `permit-port-forwarding`
-certificate extension; `kickUser` additionally requires the user to be marked
-as an administrator in the database.
+certificate extension, as does `listEgressRules`; `kickUser`,
+`addEgressRule` and `deleteEgressRule` additionally require the user to be
+marked as an administrator in the database.
 
 ## SOCKS5 and HTTP proxies
 
@@ -174,6 +177,38 @@ absolute-form requests (plain HTTP forwarding).
 > the proxy port can reach any exposed service, bypassing SSH certificate
 > auth. They are disabled by default; only enable them bound to a trusted
 > network (e.g. `127.0.0.1` or a private interface).
+
+## Egress allowlist
+
+Users can also reach hosts outside the gateway, but only the host and port
+pairs an administrator put on the allowlist. The node the user is connected
+to dials the destination itself, so the traffic leaves from that node's
+address. The list lives in the database and applies to every node of a mesh;
+each node reloads it every 30 seconds.
+
+```
+$ ssh admin@gateway addEgressRule portal.example.com 443
+$ ssh admin@gateway listEgressRules
+$ ssh admin@gateway deleteEgressRule portal.example.com 443
+```
+
+A listed destination needs no `permit-port-forwarding`: the rule is the
+permission. Any user can then use the gateway as a SOCKS5 proxy:
+
+```
+workstation$ ssh -N -D 127.0.0.1:1080 workstation@gateway
+workstation$ curl --socks5-hostname 127.0.0.1:1080 https://portal.example.com/
+```
+
+- Rules match the host exactly as the client sends it, lowercased, with no
+  wildcards. With SOCKS, use remote name resolution (`--socks5-hostname`,
+  `socks5h://`): a client that resolves the name itself sends an ip address,
+  which only matches a rule written as that ip address.
+- An allowed destination takes precedence over a virtual service of the
+  same name.
+- Deleting a rule refuses new tunnels; tunnels already open stay open.
+- The unauthenticated `--listen-socks` and `--listen-http-proxy` listeners
+  never egress, they reach virtual services only.
 
 ## Mesh peering
 

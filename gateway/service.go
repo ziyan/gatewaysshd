@@ -155,6 +155,8 @@ func (self *service) handleCommand(command []string) error {
 		return self.listLocalOnlineUsers()
 	case len(command) == 2 && command[0] == "getUser":
 		return self.getUser(command[1])
+	case len(command) == 1 && command[0] == "listEgressRules":
+		return self.listEgressRules()
 	}
 
 	if !self.connection.administrator {
@@ -163,6 +165,10 @@ func (self *service) handleCommand(command []string) error {
 	switch {
 	case len(command) == 2 && command[0] == "kickUser":
 		return self.kickUser(command[1])
+	case len(command) == 3 && command[0] == "addEgressRule":
+		return self.connection.gateway.addEgressRule(context.Background(), command[1], command[2], self.connection.user)
+	case len(command) == 3 && command[0] == "deleteEgressRule":
+		return self.connection.gateway.deleteEgressRule(context.Background(), command[1], command[2], self.connection.user)
 	}
 	return ErrInvalidCommand
 }
@@ -180,6 +186,7 @@ func (self *service) help() error {
 			"    listOnlineUsers - list users that are currently online",
 			"    listLocalOnlineUsers - list users that are connected to this node",
 			"    getUser <username> - get details about a user from database",
+			"    listEgressRules - list the host and port pairs users may reach through the gateway",
 			"",
 		}...)
 	}
@@ -187,6 +194,8 @@ func (self *service) help() error {
 	if self.connection.administrator {
 		content = append(content, []string{
 			"    kickUser <username> - close connections from a user",
+			"    addEgressRule <host> <port> - allow users to reach host:port through the gateway",
+			"    deleteEgressRule <host> <port> - stop allowing host:port, open tunnels stay open",
 			"",
 		}...)
 	}
@@ -323,4 +332,12 @@ func (self *service) kickUser(userId string) error {
 		return err
 	}
 	return nil
+}
+
+func (self *service) listEgressRules() error {
+	output, err := self.connection.gateway.listEgressRules(context.Background())
+	if err != nil {
+		return err
+	}
+	return self.marshal(output)
 }

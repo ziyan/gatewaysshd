@@ -446,6 +446,16 @@ func (self *connection) handleTunnelChannel(newChannel ssh.NewChannel) (bool, ss
 		return self.handlePostgresChannel(newChannel)
 	}
 
+	// an allowed egress destination is dialed from this node by any user, the
+	// rule is the permission; it is checked before the services so a service
+	// name cannot stand in for an allowed host. peers never egress, a user's
+	// egress leaves from the node the user is connected to
+	if self.nodeId == "" {
+		if destination, ok := self.gateway.lookupEgress(data.Host, data.Port); ok {
+			return self.handleEgressChannel(newChannel, data, destination)
+		}
+	}
+
 	// see if this connection is allowed, peer nodes already checked on the
 	// originating node. refuse only the channel: a socks client asking for a
 	// destination that is not allowed must not drop the user's connection

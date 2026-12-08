@@ -73,6 +73,8 @@ func startTestNode(t *testing.T, database db.Database, userCaSigner, peerCaSigne
 		PostgresAddress:       postgresAddress,
 		PeerDiscoveryInterval: 200 * time.Millisecond,
 		RevokeLoginFlags:      revokeLoginFlags,
+
+		EgressRuleRefreshInterval: 200 * time.Millisecond,
 	})
 	if err != nil {
 		t.Fatalf("failed to open gateway node %s: %s", nodeId, err)

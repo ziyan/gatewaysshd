@@ -131,3 +131,20 @@ type Node struct {
 func (self *Node) TableName() string {
 	return "node"
 }
+
+// a destination that users may reach through the gateway, each node dials it
+// directly; the rule applies on every node sharing the database
+type EgressRule struct {
+	// lowercase hostname or ip address, matched exactly
+	Host string `json:"host" gorm:"primary_key:true"`
+	Port uint16 `json:"port" gorm:"primary_key:true;autoIncrement:false"`
+
+	CreatedAt time.Time `json:"createdAt,omitempty"`
+
+	// the administrator who added the rule
+	CreatedBy string `json:"createdBy,omitempty"`
+}
+
+func (self *EgressRule) TableName() string {
+	return "egress_rule"
+}
