@@ -16,6 +16,34 @@ requests.
 
 
 
+
+## 0.10.0 (2026-12-08)
+
+### Added
+
+- Users can reach destinations outside the gateway that an administrator allowlisted with `addEgressRule <host> <port>`, for example by using the gateway as a SOCKS5 proxy with `ssh -D`. The list is shared by every node of a mesh. (#20)
+
+### Fixed
+
+- A user refused a tunnel no longer has the whole connection closed, and the client sees the channel open fail. (#20)
+- A failed command run over ssh exec now exits 1 and prints the error instead of exiting 0. (#20)
+
+<details>
+<summary>Commit summary (auto-generated)</summary>
+
+### Bug Fixes
+
+* **gateway:** bridge an egress socket that cannot half-close ([2408cae](https://github.com/ziyan/gatewaysshd/commit/2408cae50c156bb5c1684c8594402ae20d5941a5))
+* **gateway:** refuse a tunnel channel without closing the connection ([3f2dc53](https://github.com/ziyan/gatewaysshd/commit/3f2dc53df641ae71b39b8e9bfb596dafb20c8dd8))
+* **gateway:** report a failed exec command to the client ([2e069f3](https://github.com/ziyan/gatewaysshd/commit/2e069f35d619b33004cc7bc10caa919ff439bc87))
+
+
+### Features
+
+* **gateway:** let users egress to allowlisted hosts and ports ([7214e74](https://github.com/ziyan/gatewaysshd/commit/7214e7438738bf2eba4c85c7a670bd32f37f653b))
+
+</details>
+
 ## 0.9.3 (2026-12-03)
 
 ### Changed
