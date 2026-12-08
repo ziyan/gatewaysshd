@@ -60,6 +60,10 @@ type Settings struct {
 	// revokes a user's cached login flags on this node, called by kickUser
 	// so a kicked user's next login re-reads the database, optional
 	RevokeLoginFlags func(userId string)
+
+	// how often to reload the egress rules from the database, defaults to 30
+	// seconds; a rule changed on another node applies here within it
+	EgressRuleRefreshInterval time.Duration
 }
 
 // an instance of gateway, contains runtime states
@@ -93,6 +97,9 @@ type gateway struct {
 	// remembers which node a user is on for mesh tunnel routing
 	routes *routeCache
 
+	// destinations users may dial from this node
+	egressRules *egressRuleCache
+
 	// lifetime management for background loops
 	done      chan struct{}
 	closeOnce sync.Once
@@ -109,6 +116,7 @@ func Open(database db.Database, sshConfig *ssh.ServerConfig, settings *Settings)
 		connectionsList:  make([]*connection, 0),
 		peers:            make(map[string]*peer),
 		routes:           newRouteCache(),
+		egressRules:      &egressRuleCache{},
 		done:             make(chan struct{}),
 	}
 	if settings.NodeID != "" {
@@ -127,6 +135,12 @@ func Open(database db.Database, sshConfig *ssh.ServerConfig, settings *Settings)
 		defer deferutil.Recover()
 		defer self.waitGroup.Done()
 		self.runOnlineHeartbeat(context.Background())
+	}()
+	self.waitGroup.Add(1)
+	go func() {
+		defer deferutil.Recover()
+		defer self.waitGroup.Done()
+		self.runEgressRuleRefresh(context.Background())
 	}()
 	return self, nil
 }

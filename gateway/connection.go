@@ -401,23 +401,11 @@ func (self *connection) handleChannel(newChannel ssh.NewChannel) error {
 	}
 	log.Debugf("%s: channel rejected due to %d: %s", self, rejection, message)
 
-	// reject the channel, by accepting it then immediately close
-	// this is because Reject() leaks
-	channel, requests, err := newChannel.Accept()
-	if err != nil {
+	// a real rejection, so the client sees the open fail rather than a
+	// channel that closes at once; the ssh package drops a rejected channel
+	// from its channel list, so it no longer leaks
+	if err := newChannel.Reject(rejection, message); err != nil {
 		log.Errorf("%s: failed to reject channel: %s", self, err)
-		return err
-	}
-
-	self.waitGroup.Add(1)
-	go func() {
-		defer deferutil.Recover()
-		defer self.waitGroup.Done()
-		ssh.DiscardRequests(requests)
-	}()
-
-	if err := channel.Close(); err != nil {
-		log.Errorf("%s: failed to close rejected channel: %s", self, err)
 		return err
 	}
 	return nil
@@ -458,11 +446,22 @@ func (self *connection) handleTunnelChannel(newChannel ssh.NewChannel) (bool, ss
 		return self.handlePostgresChannel(newChannel)
 	}
 
+	// an allowed egress destination is dialed from this node by any user, the
+	// rule is the permission; it is checked before the services so a service
+	// name cannot stand in for an allowed host. peers never egress, a user's
+	// egress leaves from the node the user is connected to
+	if self.nodeId == "" {
+		if destination, ok := self.gateway.lookupEgress(data.Host, data.Port); ok {
+			return self.handleEgressChannel(newChannel, data, destination)
+		}
+	}
+
 	// see if this connection is allowed, peer nodes already checked on the
-	// originating node
+	// originating node. refuse only the channel: a socks client asking for a
+	// destination that is not allowed must not drop the user's connection
 	if !self.permitPortForwarding && self.nodeId == "" {
-		log.Errorf("%s: no permission to port forward", self)
-		return false, ssh.Prohibited, "permission denied", ErrPermissionDenied
+		log.Warningf("%s: no permission to port forward to %s:%d", self, data.Host, data.Port)
+		return false, ssh.Prohibited, "permission denied", nil
 	}
 
 	// look up connection by name
